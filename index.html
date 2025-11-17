@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Phrase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .phrase {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease-in;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phrase" id="phrase"></div>
+
+    <script>
+        const phrases = [
+            "Bart Simpson bouncing",
+            "Rotating pirate ship",
+            "That isn't my receipt",
+            "Lobsters in motion",
+            "That is embarrassing",
+            "Lactates in pharmacy",
+            "I'm chasing Martian",
+            "Baptism piracy",
+            "That isn't mercy"
+        ];
+
+        // Get or create a stable device ID
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                // Generate random ID and store it
+                deviceId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+                localStorage.setItem('deviceId', deviceId);
+            }
+            return deviceId;
+        }
+
+        // Simple hash function
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            return Math.abs(hash);
+        }
+
+        // Get stable random phrase based on device
+        function getStablePhrase() {
+            const deviceId = getDeviceId();
+            const hash = simpleHash(deviceId);
+            const index = hash % phrases.length;
+            return phrases[index];
+        }
+
+        // Get a random phrase (for changing)
+        function getRandomPhrase(currentPhrase) {
+            let newPhrase;
+            do {
+                newPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            } while (newPhrase === currentPhrase && phrases.length > 1);
+            return newPhrase;
+        }
+
+        const phraseElement = document.getElementById('phrase');
+        let currentPhrase = getStablePhrase();
+        phraseElement.textContent = currentPhrase;
+
+        // Double tap/click detection
+        let lastTap = 0;
+        phraseElement.addEventListener('click', function(e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+
+            if (tapLength < 300 && tapLength > 0) {
+                // Double tap detected
+                currentPhrase = getRandomPhrase(currentPhrase);
+                phraseElement.textContent = currentPhrase;
+
+                // Trigger animation again
+                phraseElement.style.animation = 'none';
+                setTimeout(() => {
+                    phraseElement.style.animation = 'fadeIn 0.6s ease-in';
+                }, 10);
+            }
+
+            lastTap = currentTime;
+        });
+    </script>
+</body>
+</html>
